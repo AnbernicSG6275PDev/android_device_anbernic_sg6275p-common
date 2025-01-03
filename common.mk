@@ -6,6 +6,10 @@
 # GMS
 PRODUCT_GMS_CLIENTID_BASE := android-uct
 
+# Kernel
+PRODUCT_COPY_FILES += \
+    kernel/anbernic/sg6275p/modules.systemdlkm_blocklist.msm.pineapple:$(TARGET_COPY_OUT_VENDOR_DLKM)/lib/modules/system_dlkm.modules.blocklist
+
 # Product characteristics
 PRODUCT_CHARACTERISTICS := device
 
