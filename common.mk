@@ -187,6 +187,7 @@ PRODUCT_PACKAGES += \
 
 # Overlays
 $(call inherit-product, hardware/anbernic/overlay/qssi/qssi.mk)
+$(call inherit-product, hardware/anbernic/overlay/lineage/lineage.mk)
 
 # Partitions
 PRODUCT_PACKAGES += \
