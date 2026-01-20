@@ -1,0 +1,14 @@
+[
+  {
+    "repository": "android_kernel_anbernic_sg6275p",
+    "target_path": "kernel/anbernic/sg6275p"
+  },
+  {
+    "repository": "android_kernel_anbernic_sg6275p-devicetrees",
+    "target_path": "kernel/anbernic/sg6275p-devicetrees"
+  },
+  {
+    "repository": "android_kernel_anbernic_sg6275p-modules",
+    "target_path": "kernel/anbernic/sg6275p-modules"
+  }
+]
