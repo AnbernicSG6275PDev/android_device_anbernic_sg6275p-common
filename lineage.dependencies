@@ -1,5 +1,9 @@
 [
   {
+    "repository": "android_hardware_anbernic",
+    "target_path": "hardware/anbernic"
+  },
+  {
     "repository": "android_kernel_anbernic_sg6275p",
     "target_path": "kernel/anbernic/sg6275p"
   },
