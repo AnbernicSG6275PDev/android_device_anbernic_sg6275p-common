@@ -28,6 +28,10 @@ PRODUCT_PACKAGES += \
 # AAPT
 PRODUCT_AAPT_CONFIG := normal
 
+# AnbernicParts
+PRODUCT_PACKAGES += \
+    AnbernicParts
+
 # Audio
 PRODUCT_PACKAGES += \
     android.hardware.audio@7.1-impl \
@@ -248,7 +252,8 @@ PRODUCT_SHIPPING_API_LEVEL := 34
 
 # Soong namespaces
 PRODUCT_SOONG_NAMESPACES += \
-    $(LOCAL_PATH)
+    $(LOCAL_PATH) \
+    hardware/anbernic
 
 # Storage
 $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
