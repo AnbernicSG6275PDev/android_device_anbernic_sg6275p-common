@@ -95,6 +95,11 @@ on post-fs
     enable vendor.qvirtservice_rs
     start  vendor.qvirtservice_rs
 
+	# Restore haptic calibration
+    mkdir /mnt/vendor/persist/haptic 0770 system system
+    restorecon /mnt/vendor/persist/haptic
+	copy /mnt/vendor/persist/haptic/f0_cali /sys/class/leds/aw_vibrator/f0_save
+
 on late-fs
     mount_all --late
 
