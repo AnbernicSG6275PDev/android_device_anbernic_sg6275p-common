@@ -1,4 +1,3 @@
-
 # Copyright (c) 2019-2021, The Linux Foundation. All rights reserved.
 #
 # Redistribution and use in source and binary forms, with or without
@@ -85,13 +84,10 @@ on early-fs
     start vold
 
 on fs
-    start hwservicemanager
-    mount_all /vendor/etc/fstab.qcom --early
+    mount_all --early
     chown root system /mnt/vendor/persist
     chmod 0755 /mnt/vendor/persist
     restorecon_recursive /mnt/vendor/persist
-    restorecon /mnt/vendor/persist/cus_bt_mac /mnt/vendor/persist/wlan_mac.bin
-    mkdir /mnt/vendor/persist/secnvm 0770 system system
     mkdir /mnt/vendor/persist/data 0700 system system
 
 on post-fs
@@ -100,9 +96,8 @@ on post-fs
     start  vendor.qvirtservice_rs
 
 on late-fs
-    wait_for_prop hwservicemanager.ready true
     #exec_start wait_for_keymaster
-    mount_all /vendor/etc/fstab.qcom --late
+    mount_all --late
 
 on post-fs-data
     mkdir /vendor/data/tombstones 0771 system system
@@ -131,17 +126,6 @@ on boot
 
     # Upper layer uses persist.sys.cpu.mode; vendor init shell reads vendor copy only.
     setprop persist.vendor.cpu.mode ${persist.sys.cpu.mode}
-
-# GPIO4 blue via gpio-leds: module creates 0644 root:root. Lights HAL must
-# write brightness during NotificationManagerService.onStart; EACCES (-13)
-# aborts system_server and the device never reaches the desktop.
-on property:vendor.all.modules.ready=1
-    wait /sys/class/leds/blue/brightness 15
-    chown system system /sys/class/leds/blue/brightness
-    chown system system /sys/class/leds/blue/trigger
-    chmod 0666 /sys/class/leds/blue/brightness
-    chmod 0666 /sys/class/leds/blue/trigger
-
 on property:vendor.display.lcd_density=560
    setprop dalvik.vm.heapgrowthlimit 256m
 
@@ -150,37 +134,11 @@ on property:vendor.display.lcd_density=640
 
 on init && property:ro.boot.mode=charger
     wait_for_prop vendor.all.modules.ready 1
-    mount_all /vendor/etc/charger_fw_fstab.qti --early
-    start vendor.pd_mapper
-    wait /sys/kernel/boot_adsp/boot
-    write /sys/kernel/boot_adsp/boot 1
+    mount_all --early
 
 on charger
     start vendor.power_off_alarm
     write /sys/kernel/cnss/charger_mode 1
-    # Offcharge LED: wait LED nodes, clear trigger, start poller (<90 blue, >=90/Full blue+green)
-    wait /sys/class/leds/red/brightness 30
-    write /sys/class/leds/red/trigger none
-    write /sys/class/leds/green/trigger none
-    write /sys/class/leds/blue/trigger none
-    chmod 0777 /sys/class/leds/red/brightness
-    chmod 0777 /sys/class/leds/green/brightness
-    chmod 0777 /sys/class/leds/blue/brightness
-    chmod 0777 /sys/class/leds/red/trigger
-    chmod 0777 /sys/class/leds/green/trigger
-    chmod 0777 /sys/class/leds/blue/trigger
-    start vendor.offcharge_led
-
-service vendor.offcharge_led /vendor/bin/sh /vendor/bin/offcharge_led.sh
-    class charger
-    user root
-    group root system
-
-#service vendor.lowi /vendor/bin/sscrpcd
-#   class core
-#   user system
-#   group system wakelock
-#   capabilities BLOCK_SUSPEND
 
 #pd-mapper
 service vendor.pd_mapper /vendor/bin/pd-mapper
@@ -200,11 +158,6 @@ service vendor.per_proxy /vendor/bin/pm-proxy
     user system
     group system
     disabled
-
-#service vendor.mdm_helper /vendor/bin/mdm_helper
-#    class core
-#    group system wakelock
-#    disabled
 
 service vendor.mdm_launcher /vendor/bin/sh /vendor/bin/init.mdm.sh
     class core
@@ -238,34 +191,3 @@ on property:persist.sys.cpu.mode=*
 # and property triggers do not re-fire when the value is unchanged.
 on property:sys.boot_completed=1
     setprop persist.vendor.cpu.mode ${persist.sys.cpu.mode}
-
-service fan_control_turn_on /vendor/bin/fan_service 1
-    class late_start
-    user root
-    disabled
-    oneshot
-
-service fan_control_turn_off /vendor/bin/fan_service 0
-    class late_start
-    user root
-    disabled
-    oneshot
-
-# Ensure fan PWM sysfs is world-accessible for shell / FanDemo on user builds.
-# Driver also creates nodes as 0666; this covers late create / restorecon races.
-on property:sys.boot_completed=1
-    chmod 0666 /sys/class/gpio_pwm/duty
-    chmod 0666 /sys/class/gpio_pwm/clk
-    chmod 0666 /sys/class/gpio_pwm/period
-    chmod 0444 /sys/class/gpio_pwm/speed
-    chown system system /sys/class/gpio_pwm/duty
-    chown system system /sys/class/gpio_pwm/clk
-    chown system system /sys/class/gpio_pwm/period
-    chown system system /sys/class/gpio_pwm/speed
-
-# ModemReboot: sync USB gadget serial after AT+QCSN.
-# Disabled: hot-writing serialnumber while UDC is active can drop USB on
-# user builds (enumeration fail / udc start -19). SN in nvdata + ro.serialno
-# still work; adb devices may show boot SN until USB is fully re-inited.
-# on property:persist.sys.sn.enable=1
-#     write /config/usb_gadget/g1/strings/0x409/serialnumber ${ro.serialno}
