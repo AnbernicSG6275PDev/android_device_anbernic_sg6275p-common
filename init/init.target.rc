@@ -96,7 +96,6 @@ on post-fs
     start  vendor.qvirtservice_rs
 
 on late-fs
-    #exec_start wait_for_keymaster
     mount_all --late
 
 on post-fs-data
